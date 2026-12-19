@@ -6,6 +6,9 @@ Bike directions that follow **your** priorities, not just the shortest line.
 
 **[Try the live demo →](https://zsif-bike-router.static.hf.space)** (Madison, WI; runs entirely in your browser)
 
+> Madison BCycle closes for the winter, roughly mid-December to mid-March. The demo says so and pauses
+> battery mode until stations reopen, because swaps are planned from live dock data. The GIF below shows it working.
+
 ![Presets and battery mode changing a route across Madison: fastest, commute, scenic, city buzz, then an e-bike at 30%, 12% and 5% charge](docs/demo.gif)
 
 Mapping apps give cyclists one or two route options. This one lets you say what you

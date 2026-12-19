@@ -27,6 +27,7 @@ function callRouter(params) {
 }
 
 let stations = [];
+let closed = false; // the whole system is shut, as BCycle is every winter
 
 // Demo trip: Memorial Union to Olbrich Botanical Gardens, across the isthmus.
 let start = [-89.3999, 43.0766];
@@ -116,7 +117,7 @@ const ROWS = [
   ["On bike paths/lanes", (r) => `${r.bike_infra_pct}%`],
   ["Near nature/water", (r) => `${r.green_pct}%`],
   ["Busy streets", (r) => `${r.lively_pct}%`],
-  ["Farthest from a dock", (r) => `${r.max_dock_gap_m} m`],
+  ["Farthest from a dock", (r) => (closed ? "–" : `${r.max_dock_gap_m} m`)],
 ];
 
 const BATTERY_ROWS = [
@@ -249,12 +250,27 @@ async function fetchStations() {
   });
 }
 
+// With every station shut there is nowhere to swap, so say so and pause what needs docks.
+function setClosed(value) {
+  closed = value;
+  document.getElementById("closed-note").hidden = !closed;
+  document.getElementById("dock").disabled = closed;
+  document.querySelector('[data-preset="bikeshare"]').disabled = closed;
+  const toggle = document.getElementById("battery-on");
+  toggle.disabled = closed;
+  if (closed && toggle.checked) {
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event("change"));
+  }
+}
+
 async function loadStations() {
   try {
     stations = await fetchStations();
   } catch {
     return; // keep showing the last good snapshot
   }
+  setClosed(stations.length > 0 && !stations.some((s) => s.active));
   map.getSource("stations").setData({
     type: "FeatureCollection",
     features: stations.map((s) => ({
@@ -297,7 +313,8 @@ map.on("load", () => {
     const s = e.features[0].properties;
     new maplibregl.Popup()
       .setLngLat(e.lngLat)
-      .setHTML(`<strong>${s.name}</strong><br>${s.bikes} bikes (${s.ebikes} e-bikes) · ${s.docks} open docks`)
+      .setHTML(`<strong>${s.name}</strong><br>` +
+        (s.active ? `${s.bikes} bikes (${s.ebikes} e-bikes) · ${s.docks} open docks` : "Closed right now"))
       .addTo(map);
   });
   map.on("mouseenter", "stations", () => { map.getCanvas().style.cursor = "pointer"; });
